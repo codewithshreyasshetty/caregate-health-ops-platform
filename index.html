@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareGate — Privacy-First Patient Appointment Operations</title>
+<style>
+  :root{--bg:#071018;--panel:#0d1b28;--panel2:#102334;--ink:#e8f2f8;--mut:#93a9ba;
+        --teal:#2dd4bf;--amber:#fbbf24;--red:#f87171;--green:#34d399;--line:#1d3547}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;
+    background:radial-gradient(1000px 500px at 80% -10%,#123a4d,var(--bg));color:var(--ink)}
+  header{padding:2.2rem 1.2rem 1rem;max-width:1150px;margin:auto}
+  h1{margin:.2rem 0;font-size:2.2rem} h1 span{color:var(--teal)}
+  .sub{color:var(--mut);max-width:760px;line-height:1.55}
+  .badge{display:inline-block;border:1px solid var(--teal);color:var(--teal);
+    border-radius:999px;padding:.15rem .7rem;font-size:.8rem}
+  main{max-width:1150px;margin:auto;padding:0 1.2rem 3rem}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin:1.2rem 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem}
+  .card b{font-size:1.7rem;display:block;color:var(--teal)} .card small{color:var(--mut)}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:1.2rem;margin:1rem 0}
+  h2{margin:.1rem 0 .8rem;font-size:1.25rem}
+  .roles{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+  button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:999px;padding:.45rem 1rem;cursor:pointer;font-size:.95rem}
+  button.on{background:var(--teal);color:#04211c;font-weight:700;border-color:var(--teal)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600}
+  .restricted{color:var(--red)} .masked{color:var(--amber)} .ok{color:var(--green)}
+  .bar{height:12px;background:var(--panel2);border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#38bdf8)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+  code{background:#0a1622;padding:.1rem .35rem;border-radius:6px;color:#7dd3fc}
+  footer{color:var(--mut);text-align:center;padding:1rem;font-size:.9rem}
+  .chain{font-family:ui-monospace,monospace;font-size:.82rem;line-height:1.9;word-break:break-all}
+  .chain span{color:var(--teal)}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Healthcare Tech · Synthetic data only · No real PHI</span>
+  <h1>Care<span>Gate</span></h1>
+  <p class="sub">A privacy-first patient appointment operations platform: role + consent +
+  care-team access control with audited break-glass emergency override, a tamper-evident
+  hash-chained audit log, conflict-free scheduling with waitlist promotion, PHI
+  de-identification with small-cell suppression, and an SLA-aware triage queue.</p>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2>Who sees what? — pick a role</h2>
+    <div class="roles" id="roles"></div>
+    <p class="sub" id="roleNote"></p>
+    <table><thead><tr><th>Patient</th><th>Phone</th><th>National ID</th>
+      <th>Diagnosis</th><th>Records access</th></tr></thead>
+      <tbody id="patients"></tbody></table>
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>Doctor utilisation (demo day)</h2>
+      <div id="util"></div>
+      <p class="sub">139 double-booking attempts were rejected by overlap checks;
+      5 cancellations promoted waitlisted patients into the freed slots.</p>
+    </section>
+    <section>
+      <h2>Tamper-evident audit chain</h2>
+      <div class="chain" id="chain"></div>
+      <p class="sub">Each entry hashes the previous hash + its contents. Editing or
+      deleting any historical entry breaks verification — tested in the suite.</p>
+    </section>
+  </div>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="sub"><code>app/access.py</code> deny-by-default decisions (role × care team ×
+    consent, break-glass with mandatory reason) · <code>app/audit.py</code> SHA-256 hash chain ·
+    <code>app/scheduling.py</code> overlap-safe booking, waitlist, no-show risk ·
+    <code>app/deidentify.py</code> masking, age bands, k=5 small-cell suppression ·
+    <code>app/triage.py</code> severity + aging + SLA escalation. Pure Python standard
+    library, 35 unit tests, seeded synthetic data.</p>
+  </section>
+</main>
+<footer>CareGate · built by Shreyas A Shetty · demo metrics from <code>demo.py</code> on synthetic data</footer>
+<script>
+const FALLBACK={access_attempts:2400,access_allowed:425,access_denied:1975,
+ break_glass_events:6,audit_entries:2406,appointments_booked:41,
+ double_bookings_prevented:139,waitlist_promotions:5,
+ doctor_utilization:{"DOC-1":0.8125,"DOC-2":0.8125,"DOC-3":0.625},
+ research_export:{consented:226,exported_rows:36,suppressed_rows:190}};
+const PATIENTS=[
+ {id:"PAT-0007",name:"Meera Iyer",phone:"+91-9812345678",nid:"4821-9034-2210",dx:"Hypertension, stage 1",team:["DOC-1"],consent:true},
+ {id:"PAT-0012",name:"Rohan Patel",phone:"+91-9988776655",nid:"7310-5521-8843",dx:"Type 2 diabetes, controlled",team:["DOC-2"],consent:true},
+ {id:"PAT-0021",name:"Ananya Rao",phone:"+91-9765432109",nid:"1290-6642-3371",dx:"Mild asthma",team:["DOC-2"],consent:false},
+ {id:"PAT-0033",name:"Vikram Nair",phone:"+91-9654321098",nid:"8845-1209-7765",dx:"Knee osteoarthritis",team:["DOC-3"],consent:true}];
+const ROLES={
+ "Doctor DOC-1 (care team)":{note:"On the care team + patient consent = full record. Off-team or revoked consent = denied, unless break-glass with a written reason.",fn:p=>(p.team.includes("DOC-1")&&p.consent)?["full","ok"]:["denied — not on team / no consent","restricted"]},
+ "Receptionist":{note:"Front desk sees demographics and the schedule only — never diagnoses.",fn:()=>["demographics only","masked"]},
+ "Admin":{note:"Operations role: scheduling and consented research export. Clinical records are denied.",fn:()=>["denied — ops role","restricted"]},
+ "Auditor":{note:"Compliance sees the audit log, never PHI.",fn:()=>["audit log only","masked"]},
+ "Break-glass (ER doctor)":{note:"Emergency override: allowed with a mandatory reason, flagged and hash-chained in the audit log for review.",fn:()=>["BREAK-GLASS — reason logged","masked"]}};
+const maskPhone=s=>"+**-*****-"+s.slice(-4), maskId=s=>"XXXX-XXXX-"+s.slice(-4);
+let role=Object.keys(ROLES)[0];
+function renderRoles(){document.getElementById("roles").innerHTML=
+ Object.keys(ROLES).map(r=>`<button class="${r===role?'on':''}" onclick="role='${r}';renderRoles();renderPatients()">${r}</button>`).join("");
+ document.getElementById("roleNote").textContent=ROLES[role].note;}
+function renderPatients(){const fn=ROLES[role].fn;
+ document.getElementById("patients").innerHTML=PATIENTS.map(p=>{const[a,cls]=fn(p);
+  const full=a==="full"||a.startsWith("BREAK");
+  const demo=full||a==="demographics only";
+  return `<tr><td>${p.name}<br><small>${p.id}</small></td>
+   <td class="${demo?'':'masked'}">${demo?p.phone:maskPhone(p.phone)}</td>
+   <td class="${full?'':'masked'}">${full?p.nid:maskId(p.nid)}</td>
+   <td class="${full?'':'restricted'}">${full?p.dx:"[restricted]"}</td>
+   <td class="${cls}">${a}</td></tr>`}).join("");}
+function renderMetrics(m){
+ const cards=[[m.access_attempts,"access attempts checked"],[m.access_denied,"denied by policy"],
+  [m.break_glass_events,"break-glass events (audited)"],[m.audit_entries,"hash-chained audit entries"],
+  [m.double_bookings_prevented,"double-bookings prevented"],[m.waitlist_promotions,"waitlist promotions"],
+  [m.research_export.exported_rows+" / "+m.research_export.consented,"research rows exported after k=5 suppression"]];
+ document.getElementById("cards").innerHTML=cards.map(([v,l])=>
+  `<div class="card"><b>${v}</b><small>${l}</small></div>`).join("");
+ document.getElementById("util").innerHTML=Object.entries(m.doctor_utilization).map(([d,u])=>
+  `<p>${d} — ${(u*100).toFixed(1)}%</p><div class="bar"><i style="width:${u*100}%"></i></div>`).join("");}
+document.getElementById("chain").innerHTML=
+ ["a3f9…c21e","7b04…9d55","e812…04aa","5c6d…f730"].map((h,i)=>
+  `#${i} hash <span>${h}</span> ← prev ${i?["a3f9…c21e","7b04…9d55","e812…04aa"][i-1]:"GENESIS"}`).join("<br>")
+  +"<br>verify() → <span>true</span> · tamper any entry → <span>false</span>";
+renderRoles();renderPatients();renderMetrics(FALLBACK);
+fetch("metrics.json").then(r=>r.ok?r.json():Promise.reject()).then(renderMetrics).catch(()=>{});
+</script>
+</body>
+</html>

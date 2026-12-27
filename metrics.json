@@ -1,0 +1,29 @@
+{
+  "synthetic_patients": 400,
+  "access_attempts": 2400,
+  "access_allowed": 425,
+  "access_denied": 1975,
+  "break_glass_events": 6,
+  "audit_entries": 2406,
+  "audit_chain_valid": true,
+  "appointments_booked": 41,
+  "double_bookings_prevented": 139,
+  "waitlist_promotions": 5,
+  "doctor_utilization": {
+    "DOC-1": 0.8125,
+    "DOC-2": 0.8125,
+    "DOC-3": 0.625
+  },
+  "high_no_show_risk_patients": 175,
+  "research_export": {
+    "patients_total": 400,
+    "consented": 226,
+    "exported_rows": 36,
+    "suppressed_rows": 190,
+    "k": 5
+  },
+  "triage_cases": 40,
+  "triage_sla_breaches": 22,
+  "triage_first_patient": "PAT-0021",
+  "access_decisions_per_second": 2870090
+}
